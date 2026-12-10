@@ -4,10 +4,13 @@
   changed_when: false
   register: testparm_result
   failed_when: testparm_result.rc != 0
-- name: Restart smbd
+- name: Restart samba
   ansible.builtin.service:
-    name: smbd
+    name: "{{ item }}"
     state: restarted
+  loop:
+    - smbd
+    - nmbd
   when:
     - testparm_result is defined
     - testparm_result.rc == 0

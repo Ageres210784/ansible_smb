@@ -3,6 +3,13 @@
   ansible.builtin.apt:
     name: "{{ smb_packages }}"
 
+- name: Ensure smb directories
+  ansible.builtin.include_tasks: configure_path.yml
+  loop: "{{ smb_paths }}"
+  loop_control:
+    label: "{{ smb_path.path }}"
+    loop_var: smb_path
+
 - name: Ensure smb config file
   ansible.builtin.include_tasks: configure_section.yml
   loop: "{{ smb_sections_config }}"

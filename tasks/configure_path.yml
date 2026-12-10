@@ -1,0 +1,56 @@
+---
+- name: Ensure directory {{ smb_path.path }}
+  ansible.builtin.file:
+    path: "{{ smb_path.path }}"
+    state: directory
+    owner: "{{ smb_path.owner }}"
+    group: "{{ smb_path.group }}"
+    mode: "{{ smb_path.mode }}"
+
+- name: Ensure user ACL on {{ smb_path.path }}
+  ansible.posix.acl:
+    path: "{{ smb_path.path }}"
+    etype: user
+    entity: "{{ item.key }}"
+    permissions: "{{ item.value }}"
+    state: present
+  loop: "{{ smb_path.acl_users | default({}) | dict2items }}"
+  loop_control:
+    label: "user:{{ item.key }}:{{ item.value }}"
+
+- name: Ensure group ACL on {{ smb_path.path }}
+  ansible.posix.acl:
+    path: "{{ smb_path.path }}"
+    etype: group
+    entity: "{{ item.key }}"
+    permissions: "{{ item.value }}"
+    state: present
+  loop: "{{ smb_path.acl_groups | default({}) | dict2items }}"
+  loop_control:
+    label: "group:{{ item.key }}:{{ item.value }}"
+
+- name: Ensure default user ACL on {{ smb_path.path }}
+  ansible.posix.acl:
+    path: "{{ smb_path.path }}"
+    etype: user
+    entity: "{{ item.key }}"
+    permissions: "{{ item.value }}"
+    default: true
+    state: present
+  when: smb_path.default_acl | default(false)
+  loop: "{{ smb_path.acl_users | default({}) | dict2items }}"
+  loop_control:
+    label: "default:user:{{ item.key }}:{{ item.value }}"
+
+- name: Ensure default group ACL on {{ smb_path.path }}
+  ansible.posix.acl:
+    path: "{{ smb_path.path }}"
+    etype: group
+    entity: "{{ item.key }}"
+    permissions: "{{ item.value }}"
+    default: true
+    state: present
+  when: smb_path.default_acl | default(false)
+  loop: "{{ smb_path.acl_groups | default({}) | dict2items }}"
+  loop_control:
+    label: "default:group:{{ item.key }}:{{ item.value }}"
