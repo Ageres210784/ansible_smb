@@ -15,4 +15,4 @@
     label: "{{ item.key }}"
   notify:
     - Validate smb.conf
-    - Restart smbd
+    - Restart samba

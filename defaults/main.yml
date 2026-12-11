@@ -1,7 +1,8 @@
 ---
 smb_packages:
   - samba
-  - samba-vfs-modules  # recycle
+  - samba-vfs-modules  # recycle, full_audit, acl_xattr
+  - acl                 # setfacl
 
 smb_sections_config: []
 # example
@@ -19,3 +20,22 @@ smb_users: []
 #   - name: smb-reader
 #     password: secret
 #     enabled: yes  # default yes
+
+# Directories of the shares. List a parent before its children.
+# mode sets user::, group:: and other::.
+# acl_users / acl_groups add named entries.
+# default_acl copies those named entries into the default ACL,
+# so new files inside the directory inherit them.
+# setfacl itself adds default user::, group:: and other:: from mode.
+smb_paths: []
+# smb_paths:
+#   - path: /var/lib/smb/docs
+#     owner: root
+#     group: users
+#     mode: "0775"
+#     default_acl: true
+#     acl_users:
+#       root: "rwx"
+#     acl_groups:
+#       users: "rwx"
+#       editors: "rwx"
